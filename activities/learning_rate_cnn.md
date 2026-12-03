@@ -40,11 +40,11 @@ The best validation accuracy and lowest final validation loss both came from **0
 
 **Figure 1. Training and validation loss and accuracy across four epochs.** The left panel shows cross-entropy loss and the right panel shows accuracy. Dashed lines represent training metrics; solid lines represent validation metrics. The curves show how each learning rate changes the model's progress.
 
-![Training and validation curves for the five learning rates](learning_rate_cnn_figures/learning_rate_train_validation_curves.png)
+![Training and validation curves for the five learning rates](figures/learning_rate_train_validation_curves.png)
 
 **Figure 2. Best validation accuracy and final validation loss by learning rate.** The left panel compares the highest validation accuracy during the run. The right panel compares validation loss at the end of epoch four. Both favor 0.001 in this experiment.
 
-![Best validation accuracy and final validation loss by learning rate](learning_rate_cnn_figures/learning_rate_final_metrics.png)
+![Best validation accuracy and final validation loss by learning rate](figures/learning_rate_final_metrics.png)
 
 The two summary measures are not taken from the same selected epoch: **best validation accuracy** is the highest value reached during any of the four epochs, while **final validation loss** is the loss recorded at the end of epoch four.
 
@@ -86,6 +86,13 @@ The main lesson I learned is that training a neural network is not only about ch
 - Goodfellow, I., Bengio, Y., and Courville, A. (2016). *Deep Learning, Chapter 8: Optimization for Training Deep Models.* [https://www.deeplearningbook.org/contents/optimization.html](https://www.deeplearningbook.org/contents/optimization.html)
 - Lightning AI. *Trainer documentation.* [https://lightning.ai/docs/pytorch/stable/common/trainer.html](https://lightning.ai/docs/pytorch/stable/common/trainer.html)
 
-## Reproducibility
+### Reproducibility
 
-[Open the executed experiment notebook](learning_rate_cnn_experiment.ipynb). It contains the model, fixed configuration, data split, training loop, saved metrics, and plotting code for this comparison.
+The complete experiment notebook is available in my GitHub repository. It contains the CNN architecture, dataset preparation, training process, learning-rate comparison, and visualization code.
+
+Readers can access the notebook through the following links:
+
+- [View the experiment notebook on GitHub](https://github.com/Sunshine0008/edrian_portfolio/blob/main/activities/learning_rate_cnn_experiment.ipynb)
+- [Open and run the notebook in Google Colab](https://colab.research.google.com/github.com/Sunshine0008/edrian_portfolio/blob/main/activities/learning_rate_cnn_experiment.ipynb)
+
+To reproduce the experiment, open the notebook in Google Colab, run the installation cell if necessary, and select **Runtime → Run all**. The notebook downloads Fashion-MNIST and trains five CNN models using different learning rates.
