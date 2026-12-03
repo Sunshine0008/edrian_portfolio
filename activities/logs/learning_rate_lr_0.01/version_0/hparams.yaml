@@ -1,0 +1,15 @@
+batch_size: 64
+conv1_channels: 32
+conv2_channels: 64
+data_dir: ./data
+dropout: 0.25
+hidden_dim: 128
+lr: 0.01
+max_epochs: 4
+num_workers: 0
+optimizer: adam
+seed: 42
+train_subset: 10000
+use_batchnorm: true
+val_fraction: 0.1
+weight_decay: 0.0

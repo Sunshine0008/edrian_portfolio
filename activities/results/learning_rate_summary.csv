@@ -1,0 +1,6 @@
+learning_rate,best_validation_accuracy,final_validation_loss,final_training_loss,epochs,seed
+0.00001,0.7743,0.7072,0.8270,4,42
+0.0001,0.8563,0.3915,0.4164,4,42
+0.001,0.8722,0.3622,0.3152,4,42
+0.01,0.8353,0.4484,0.5057,4,42
+0.1,0.6638,0.8773,1.2183,4,42
