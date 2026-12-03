@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>How Learning Rate Shapes the Training Journey of a CNN &#8212; Elective 4 - Deep Learning Portfolio</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7af1d21e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'activities/learning_rate_cnn';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="prev" title="Activities &amp; Assignments" href="../activities_assignments.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../intro.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo.jpg" class="logo__image only-light" alt="Elective 4 - Deep Learning Portfolio - Home"/>
+    <img src="../_static/logo.jpg" class="logo__image only-dark pst-js-only" alt="Elective 4 - Deep Learning Portfolio - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../intro.html">
+                    Elective 4 – Deep Learning Portfolio
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Course</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../course_overview.html">Course Overview</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Laboratory Tasks</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="task2_forward_pass.html">Task 2: Forward Pass and Error</a></li>
+<li class="toctree-l1"><a class="reference internal" href="task3_forward_backward.html">Task 3:Forward amd Backward Propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="task4_linear_regression.html">Task 4: Linear Regression in PyTorch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="task5_pytorch_tensors.html">Task 5: PyTorch Tensor Basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="task6_cnn_architecture.html">Laboratory Activity 6: CNN Architecture Implementation in PyTorch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="task7_Image_Classification_Using_Pre_trained_Model.html">Laboratory Exercise: Image Classification Using Pre-trained Models</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Activities &amp; Assignments</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../activities_assignments.html">Activities &amp; Assignments</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Individual Project</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">How Learning Rate Shapes the Training Journey of a CNN</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/activities/learning_rate_cnn.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>How Learning Rate Shapes the Training Journey of a CNN</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-question-behind-the-experiment">The question behind the experiment</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-learning-rate-controls">What the learning rate controls</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#experiment-setup">Experiment setup</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#results">Results</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpretation-what-the-results-mean">Interpretation: what the results mean</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#takeaways">Takeaways</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproducibility">Reproducibility</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="how-learning-rate-shapes-the-training-journey-of-a-cnn">
+<h1>How Learning Rate Shapes the Training Journey of a CNN<a class="headerlink" href="#how-learning-rate-shapes-the-training-journey-of-a-cnn" title="Link to this heading">#</a></h1>
+<p><em>An experiment with Adam, a small Convolutional Neural Network, and Fashion-MNIST</em></p>
+<section id="the-question-behind-the-experiment">
+<h2>The question behind the experiment<a class="headerlink" href="#the-question-behind-the-experiment" title="Link to this heading">#</a></h2>
+<p>A neural network’s architecture matters, but its training settings also affect what it learns. I focused on the <strong>learning rate</strong>: does increasing it help a CNN learn faster, or can a value that is too large make training less effective? I compared five values while keeping the dataset, model, optimizer, batch size, seed, and training duration fixed.</p>
+</section>
+<section id="what-the-learning-rate-controls">
+<h2>What the learning rate controls<a class="headerlink" href="#what-the-learning-rate-controls" title="Link to this heading">#</a></h2>
+<p>A neural network adjusts its weights and biases to reduce a <strong>loss</strong> value measuring prediction error. The learning rate, written as <span class="math notranslate nohighlight">\(\eta\)</span>, controls the size of each parameter update. A simplified gradient-descent update is:</p>
+<div class="math notranslate nohighlight">
+\[
+\theta_{t+1} = \theta_t - \eta\nabla_\theta\mathcal{L}(\theta_t)
+\]</div>
+<p>Here, <span class="math notranslate nohighlight">\(\theta\)</span> represents the parameters, <span class="math notranslate nohighlight">\(\mathcal{L}\)</span> is the loss, and the gradient points toward increasing loss. The optimizer moves in the opposite direction. A very small rate can slow progress; a very large one can make updates too aggressive and make it harder to settle on useful parameters.</p>
+<p>I used Adam, which adjusts updates using moving averages of gradients and squared gradients, but its learning-rate parameter still controls their overall scale (Kingma and Ba, 2015).</p>
+</section>
+<section id="experiment-setup">
+<h2>Experiment setup<a class="headerlink" href="#experiment-setup" title="Link to this heading">#</a></h2>
+<p>I used <strong>Fashion-MNIST</strong>, a dataset of 28-by-28 grayscale clothing images in ten classes, such as shirts, trousers, dresses, sneakers, and bags. It contains 60,000 official training images and 10,000 test images (Xiao, Rasul, and Vollgraf, 2017). I reserved 10% of the training split (6,000 images) for validation and used a 10,000-image subset of the remaining training data. The official test set was not used to select a learning rate.</p>
+<p>The CNN had two convolutional blocks (32 and 64 channels), each using batch normalization, ReLU, and max pooling. Its classifier had a 128-unit hidden layer and dropout of 0.25. It contained <strong>421,834 trainable parameters</strong>.</p>
+<p>I compared Adam learning rates of <strong>0.00001, 0.0001, 0.001, 0.01, and 0.1</strong>. I kept training batch size 64 (validation batch size 512), four epochs, seed 42, data split, model, and zero weight decay fixed; there was no scheduler or early stopping. The deterministic run used CPU, PyTorch 2.15.0+cpu, and Lightning 2.6.6. The executed notebook is included.</p>
+</section>
+<section id="results">
+<h2>Results<a class="headerlink" href="#results" title="Link to this heading">#</a></h2>
+<p>The best validation accuracy and lowest final validation loss both came from <strong>0.001</strong>: 87.22% and 0.3622, respectively. The weakest setting was 0.1, with 66.38% best validation accuracy and 0.8773 final validation loss.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-right"><p>Learning rate</p></th>
+<th class="head text-right"><p>Best validation accuracy</p></th>
+<th class="head text-right"><p>Final validation loss</p></th>
+<th class="head text-right"><p>Final training loss</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-right"><p>0.00001</p></td>
+<td class="text-right"><p>77.43%</p></td>
+<td class="text-right"><p>0.7072</p></td>
+<td class="text-right"><p>0.8270</p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>0.0001</p></td>
+<td class="text-right"><p>85.63%</p></td>
+<td class="text-right"><p>0.3915</p></td>
+<td class="text-right"><p>0.4164</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p><strong>0.001</strong></p></td>
+<td class="text-right"><p><strong>87.22%</strong></p></td>
+<td class="text-right"><p><strong>0.3622</strong></p></td>
+<td class="text-right"><p><strong>0.3152</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-right"><p>0.01</p></td>
+<td class="text-right"><p>83.53%</p></td>
+<td class="text-right"><p>0.4484</p></td>
+<td class="text-right"><p>0.5057</p></td>
+</tr>
+<tr class="row-even"><td class="text-right"><p>0.1</p></td>
+<td class="text-right"><p>66.38%</p></td>
+<td class="text-right"><p>0.8773</p></td>
+<td class="text-right"><p>1.2183</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Figure 1. Training and validation loss and accuracy across four epochs.</strong> The left panel shows cross-entropy loss and the right panel shows accuracy. Dashed lines represent training metrics; solid lines represent validation metrics. The curves show how each learning rate changes the model’s progress.</p>
+<p><img alt="Training and validation curves for the five learning rates" src="../_images/learning_rate_train_validation_curves.png" /></p>
+<p><strong>Figure 2. Best validation accuracy and final validation loss by learning rate.</strong> The left panel compares the highest validation accuracy during the run. The right panel compares validation loss at the end of epoch four. Both favor 0.001 in this experiment.</p>
+<p><img alt="Best validation accuracy and final validation loss by learning rate" src="../_images/learning_rate_final_metrics.png" /></p>
+<p>The two summary measures are not taken from the same selected epoch: <strong>best validation accuracy</strong> is the highest value reached during any of the four epochs, while <strong>final validation loss</strong> is the loss recorded at the end of epoch four.</p>
+</section>
+<section id="interpretation-what-the-results-mean">
+<h2>Interpretation: what the results mean<a class="headerlink" href="#interpretation-what-the-results-mean" title="Link to this heading">#</a></h2>
+<p>The pattern is not a straight increase: validation performance improved from 0.00001 to 0.001, then declined at 0.01 and 0.1. Here, 0.001 gave the best balance between progress and manageable updates.</p>
+<p><strong>Learning rate 0.00001: progress was too slow for this short run.</strong> It achieved 77.43% best validation accuracy, with 0.7072 final validation loss and 0.8270 final training loss. The curves show improvement across the four epochs, but the model remained behind the other settings. This is consistent with very small updates: the model was learning, but it did not make as much progress within the limited training time. More epochs might improve this result, so this experiment does not prove that the value would fail under a longer schedule.</p>
+<p><strong>Learning rate 0.0001: a substantial improvement.</strong> Best validation accuracy increased to 85.63%, 8.20 percentage points higher than with 0.00001. Final validation loss also fell to 0.3915. The model made stronger progress in the same four epochs, suggesting more effective updates without the decline seen at larger values.</p>
+<p><strong>Learning rate 0.001: the strongest result.</strong> It achieved the highest best validation accuracy (87.22%), the lowest final validation loss (0.3622), and the lowest final training loss (0.3152). Its validation accuracy was 1.59 percentage points higher than the result at 0.0001. The training and validation curves both reached a strong range without a large, sustained separation. Among the five tested values, 0.001 gave the best overall validation performance.</p>
+<p><strong>Learning rate 0.01: performance started to decline.</strong> The model still learned, as its accuracy curves increased and loss curves generally decreased. However, its best validation accuracy was 83.53%, 3.69 percentage points below 0.001, and its final validation loss was higher at 0.4484. This suggests that the larger updates were less effective at refining the parameters in this experiment. It was not a complete failure, but it did not match 0.001.</p>
+<p><strong>Learning rate 0.1: too large for this configuration.</strong> It produced the weakest validation accuracy (66.38%) and the highest final validation loss (0.8773). Its final training loss was also highest at 1.2183. In Figure 1, this run begins with a much higher loss than the others. Its accuracy improves, but the validation curve dips during the run and ends far below the other settings. This is consistent with updates that are too aggressive and make optimization harder. The curves cannot prove the exact cause, but both training and validation results show that 0.1 was unsuitable here.</p>
+<p>The loss and accuracy measures support the same conclusion. Accuracy reports how often the top predicted class is correct, while cross-entropy loss also reflects the confidence assigned to predictions. Because 0.001 had both the highest best validation accuracy and lowest final validation loss, the conclusion is stronger than one based on accuracy alone. Its final training loss was also lowest.</p>
+<p>Validation loss is lower than training loss for several settings. This is not necessarily an error: the model uses dropout, which is active during training but disabled during validation. Training therefore includes dropout noise, while validation is measured without it, so training loss does not have to be lower.</p>
+<p>The results mostly matched the theory: a very small rate can slow progress, a moderate one can support learning, and an excessively large one can make optimization less effective. Validation loss did not show a clear, sustained rise while training loss fell, so overfitting does not appear to be the main issue in these four epochs. A longer run would be needed to judge that more confidently.</p>
+<p>There are limitations. Each value was tested once with seed 42, so run-to-run variation is unknown. Training used 10,000 images and four epochs; more data or epochs could change the ranking, especially for smaller rates. I tested only five values, one CNN, and Adam, so another model or optimizer could favor a different rate. The official test set was kept separate and no test score is reported. Therefore, 0.001 is best <strong>for this experiment</strong>, not a universal recommendation.</p>
+</section>
+<section id="takeaways">
+<h2>Takeaways<a class="headerlink" href="#takeaways" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>A larger learning rate is not automatically better.</strong> Performance improved up to 0.001 and declined at 0.01 and 0.1.</p></li>
+<li><p><strong>Learning curves explain more than one score.</strong> They show whether a model learns slowly, progresses steadily, or struggles during training.</p></li>
+<li><p><strong>The best value depends on the setup.</strong> I would next test values near 0.001, train longer, and repeat each setting with several seeds before making a broader recommendation.</p></li>
+</ol>
+<p>The main lesson I learned is that training a neural network is not only about choosing its architecture. The size of each parameter update also matters. Changing one hyperparameter while keeping the rest fixed made its effect easier to observe.</p>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Xiao, H., Rasul, K., and Vollgraf, R. (2017). <em>Fashion-MNIST: a Novel Image Dataset for Benchmarking Machine Learning Algorithms.</em> <a class="reference external" href="https://arxiv.org/abs/1708.07747">https://arxiv.org/abs/1708.07747</a></p></li>
+<li><p>Kingma, D. P., and Ba, J. (2015). <em>Adam: A Method for Stochastic Optimization.</em> <a class="reference external" href="https://arxiv.org/abs/1412.6980">https://arxiv.org/abs/1412.6980</a></p></li>
+<li><p>PyTorch. <em>Adam optimizer documentation.</em> <a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.optim.Adam.html">https://pytorch.org/docs/stable/generated/torch.optim.Adam.html</a></p></li>
+<li><p>Goodfellow, I., Bengio, Y., and Courville, A. (2016). <em>Deep Learning, Chapter 8: Optimization for Training Deep Models.</em> <a class="reference external" href="https://www.deeplearningbook.org/contents/optimization.html">https://www.deeplearningbook.org/contents/optimization.html</a></p></li>
+<li><p>Lightning AI. <em>Trainer documentation.</em> <a class="reference external" href="https://lightning.ai/docs/pytorch/stable/common/trainer.html">https://lightning.ai/docs/pytorch/stable/common/trainer.html</a></p></li>
+</ul>
+</section>
+<section id="reproducibility">
+<h2>Reproducibility<a class="headerlink" href="#reproducibility" title="Link to this heading">#</a></h2>
+<p>The experiment is reproducible through the Jupyter Notebook included in my GitHub repository. It contains the complete implementation of the CNN model, Fashion-MNIST data preparation, training process, learning-rate comparison, and visualization of the results.</p>
+<p>Readers can access and rerun the experiment using the following links:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/Sunshine0008/edrian_portfolio/blob/main/activities/learning_rate_cnn_experiment.ipynb">View the experiment notebook on GitHub</a></p></li>
+<li><p><a class="reference external" href="https://colab.research.google.com/github/Sunshine0008/edrian_portfolio/blob/main/activities/learning_rate_cnn_experiment.ipynb">Open the experiment in Google Colab</a></p></li>
+<li><p><a class="reference internal" href="learning_rate_cnn_experiment.html"><span class="std std-doc">Download the experiment notebook</span></a></p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/c31bd60b612eee97bd878de1b36d9642/learning_rate_results.csv"><span class="xref download myst">Download the results summary CSV</span></a></p></li>
+</ul>
+<p>To reproduce the experiment, open the notebook in Google Colab, install the required packages if necessary, and run all cells from beginning to end. The notebook automatically downloads Fashion-MNIST and trains five CNN models using different learning rates.</p>
+<p>The experiment uses a fixed random seed of 42 and keeps the model architecture, optimizer, batch size, dataset split, and number of epochs constant across all runs. Only the learning rate is changed.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../activities_assignments.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Activities &amp; Assignments</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-question-behind-the-experiment">The question behind the experiment</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-learning-rate-controls">What the learning rate controls</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#experiment-setup">Experiment setup</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#results">Results</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpretation-what-the-results-mean">Interpretation: what the results mean</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#takeaways">Takeaways</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproducibility">Reproducibility</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Edrian C. Jugan
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

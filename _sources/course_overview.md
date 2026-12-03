@@ -42,3 +42,10 @@ This task focuses on fundamental PyTorch tensor operations, including creating t
 ## Continuing the Portfolio
 
 This portfolio is intended to grow throughout the semester. New laboratory tasks, activities, assignments, and other course outputs will be added as they are completed.
+
+
+## Individual Deep Learning Project
+
+### Learning Rate Experiment: CNN on Fashion-MNIST
+
+This project investigates how five Adam learning-rate settings affect the training and validation performance of a small convolutional neural network. It includes a controlled comparison, per-epoch learning curves, validation metrics, a discussion of the results, and the executed notebook for reproducibility.

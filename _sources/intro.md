@@ -41,6 +41,9 @@ Contains my completed laboratory notebooks and their corresponding implementatio
 **Activities & Assignments**
 Contains additional course activities, exercises, and assignments that will be added throughout the semester.
 
+**Individual Project**
+Presents a focused deep learning investigation, including an explanation, controlled Fashion-MNIST experiment, learning curves, results, and interpretation.
+
 ## Purpose of the Portfolio
 
 This portfolio serves as a record of my progress in learning deep learning. Rather than presenting only the final answers, the laboratory notebooks document the process of implementing concepts, examining outputs, and understanding how the different components of a neural network and training process work together.
